@@ -45,7 +45,7 @@ td,th{padding:12px;border-bottom:1px solid #d8d2bd;text-align:left}th{color:#9a7
 <div id="splash" onclick="mulai()"><div><div class="kecil">SD ISLAM ABU SENO</div>
 <h2>SELAMAT DATANG DI<br>FAMILY EXPLORATION DAY</h2><p>Ketuk untuk mulai</p></div></div>
 <header><div><div class="kecil">FAMILY EXPLORATION DAY · SD ISLAM ABU SENO</div><h1>Sambung Ayat</h1></div>
-<div class="kanan"><div class="skor" id="skor">Skor: 0 / 30</div><button class="layarPenuh" id="tombolLayarPenuh" onclick="layarPenuh()">⛶ Layar Penuh</button></div></header>
+<div class="kanan"><div class="skor" id="skor">Skor: 0 / 3.000</div><button class="layarPenuh" id="tombolLayarPenuh" onclick="layarPenuh()">⛶ Layar Penuh</button></div></header>
 <main>
 <section id="daftar" style="display:none"><div class="kartu"><h2>Nama Anak</h2>
 <p class="petunjuk">Silakan isi nama anak sebelum mulai.</p>
@@ -91,8 +91,8 @@ function masuk(){nama=document.getElementById('namaAnak').value.trim();kelas=doc
 if(!nama){alert('Silakan isi nama anak dulu.');return}
 try{localStorage.setItem('sambungAyatNama',nama);localStorage.setItem('sambungAyatKelas',kelas);localStorage.setItem('sambungAyatSesi',sesi)}catch(e){}
 document.getElementById('sapa').textContent=`Assalamu'alaikum, ${nama} (Sesi ${sesi}). Silakan pilih nomor soal.`;tampil('papan')}
-function skor(){const b=Object.values(jawaban).filter(x=>x).length;
-document.getElementById('skor').textContent=`${nama?nama+' · ':''}Skor: ${b} / 30 · Terjawab: ${Object.keys(jawaban).length}`;return b}
+function skor(){const b=Object.values(jawaban).filter(x=>x).length*100;
+document.getElementById('skor').textContent=`${nama?nama+' · ':''}Skor: ${b.toLocaleString('id-ID')} / 3.000 · Terjawab: ${Object.keys(jawaban).length}`;return b}
 function buka(q){aktif=q;tampil('soal');
 document.getElementById('judulSoal').textContent=`Soal Nomor ${q.no}`;
 document.getElementById('namaSurat').textContent=`SURAT ${q.surah.toUpperCase()} · AYAT ${q.ayat}`;
@@ -123,7 +123,7 @@ sedangSimpan=true;
 try{
 const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat',{method:'POST',
 headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-body:JSON.stringify({nama_anak:nama,kelas:(kelas?kelas+' · ':'')+'Sesi '+sesi,skor:tambah,total:30})});
+body:JSON.stringify({nama_anak:nama,kelas:(kelas?kelas+' · ':'')+'Sesi '+sesi,skor:tambah,total:3000})});
 if(!r.ok)throw new Error('gagal');
 skorTersimpan=nilai;return true;
 }catch(e){return false}finally{sedangSimpan=false}}
@@ -135,7 +135,7 @@ const ok=await simpanSkor();
 tandaSimpan(ok?'✓ Skor tersimpan':'Skor belum berhasil disimpan, periksa internet lalu coba lagi.')}
 function kembali(){audio.pause();tampil('papan')}
 function berikutnya(){const sisa=SOAL.find(q=>!(q.no in jawaban));
-if(sisa)buka(sisa);else{kembali();alert('Semua soal sudah dijawab. Skor akhir '+nama+': '+skor()+' dari 30.');lihatSkor()}}
+if(sisa)buka(sisa);else{kembali();alert('Semua soal sudah dijawab. Skor akhir '+nama+': '+skor().toLocaleString('id-ID')+' dari 3.000.');lihatSkor()}}
 function ulang(){jawaban={};skorTersimpan=null;document.querySelectorAll('.nomor').forEach(x=>x.className='nomor');skor();tampil('daftar')}
 async function lihatSkor(diam){tampil('papanSkor');const el=document.getElementById('isiSkor');
 document.getElementById('judulSkor').textContent='Skor Tertinggi'+(sesiLihat==='semua'?' — Semua Sesi':' — Sesi '+sesiLihat);
@@ -156,7 +156,7 @@ const g=gabung.get(kunci);g.skor+=Number(x.skor)||0;if(kelasBersih)g.kelas=kelas
 if(!gabung.size){el.innerHTML='<p class="petunjuk" style="text-align:center">Belum ada skor tersimpan'+(sesiLihat==='semua'?'':' untuk Sesi '+sesiLihat)+'.</p>';return}
 const daftar=[...gabung.values()].sort((a,b)=>b.skor-a.skor||a.urutan-b.urutan).slice(0,20);
 el.innerHTML='<table><tr><th>Peringkat</th><th>Nama Anak</th><th>Kelas</th><th>Skor</th></tr>'+
-daftar.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${x.skor}</b></td></tr>`).join('')+'</table>';
+daftar.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${Math.min(x.skor,3000).toLocaleString('id-ID')}</b></td></tr>`).join('')+'</table>';
 [...el.querySelectorAll('tr')].slice(1).forEach((tr,i)=>{tr.children[1].textContent=daftar[i].nama;tr.children[2].textContent=daftar[i].kelas||'-'});
 }catch(e){if(!diam)el.innerHTML='<p class="petunjuk" style="text-align:center">Skor tertinggi belum bisa dimuat.</p>'}}
 function tutupSkor(){tampil(nama?'papan':'daftar')}
