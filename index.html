@@ -70,6 +70,8 @@ const SB_URL="https://weztxqlugubfpxiugsya.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndlenR4cWx1Z3ViZnB4aXVnc3lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNDUwODYsImV4cCI6MjExMjYyMTA4Nn0.wiI5-JWEs5KexK8ujwpi6yhIdQGlkPrYQ-qwClAuQ5I";
 let aktif=null,jawaban={},audio=new Audio(),nama="",kelas="",idSkor=null,skorTersimpan=null,sedangSimpan=false;
 const grid=document.getElementById('grid');
+try{document.getElementById('namaAnak').value=localStorage.getItem('sambungAyatNama')||'';
+document.getElementById('kelasAnak').value=localStorage.getItem('sambungAyatKelas')||''}catch(e){}
 SOAL.forEach(q=>{const b=document.createElement('button');b.className='nomor';b.textContent=q.no;b.id='nomor'+q.no;b.onclick=()=>buka(q);grid.appendChild(b)});
 function tampil(id){['daftar','papan','soal','papanSkor'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none')}
 function mulai(){document.getElementById('splash').style.display='none';tampil('daftar')}
@@ -77,6 +79,7 @@ async function layarPenuh(){try{if(document.fullscreenElement)await document.exi
 document.addEventListener('fullscreenchange',()=>{document.getElementById('tombolLayarPenuh').textContent=document.fullscreenElement?'⛶ Keluar Layar Penuh':'⛶ Layar Penuh'});
 function masuk(){nama=document.getElementById('namaAnak').value.trim();kelas=document.getElementById('kelasAnak').value.trim();
 if(!nama){alert('Silakan isi nama anak dulu.');return}
+try{localStorage.setItem('sambungAyatNama',nama);localStorage.setItem('sambungAyatKelas',kelas)}catch(e){}
 document.getElementById('sapa').textContent=`Assalamu'alaikum, ${nama}. Silakan pilih nomor soal.`;tampil('papan')}
 function skor(){const b=Object.values(jawaban).filter(x=>x).length;
 document.getElementById('skor').textContent=`${nama?nama+' · ':''}Skor: ${b} / 30 · Terjawab: ${Object.keys(jawaban).length}`;return b}
@@ -104,21 +107,14 @@ document.getElementById('berikut').style.display='inline-block';skor();
 if(Object.keys(jawaban).length===30)simpanSkor();}
 async function simpanSkor(){if(!nama||sedangSimpan)return false;
 const nilai=skor();
-if(idSkor&&skorTersimpan===nilai)return true;
+const tambah=nilai-(skorTersimpan||0);
+if(tambah<=0)return true;
 sedangSimpan=true;
-const kepala={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=representation'};
 try{
-if(idSkor){
-const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat?id=eq.'+encodeURIComponent(idSkor),
-{method:'PATCH',headers:kepala,body:JSON.stringify({nama_anak:nama,kelas:kelas||null,skor:nilai,total:30})});
-const d=await r.json().catch(()=>null);
-if(r.ok&&Array.isArray(d)&&d.length){skorTersimpan=nilai;return true}
-}
-const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat',{method:'POST',headers:kepala,
-body:JSON.stringify({nama_anak:nama,kelas:kelas||null,skor:nilai,total:30})});
-const d=await r.json().catch(()=>null);
+const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat',{method:'POST',
+headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+body:JSON.stringify({nama_anak:nama,kelas:kelas||null,skor:tambah,total:30})});
 if(!r.ok)throw new Error('gagal');
-if(Array.isArray(d)&&d[0]&&d[0].id)idSkor=d[0].id;
 skorTersimpan=nilai;return true;
 }catch(e){return false}finally{sedangSimpan=false}}
 async function simpanDanLihat(){audio.pause();
@@ -130,15 +126,20 @@ lihatSkor()}
 function kembali(){audio.pause();tampil('papan')}
 function berikutnya(){const sisa=SOAL.find(q=>!(q.no in jawaban));
 if(sisa)buka(sisa);else{kembali();alert('Semua soal sudah dijawab. Skor akhir '+nama+': '+skor()+' dari 30.');lihatSkor()}}
-function ulang(){jawaban={};idSkor=null;skorTersimpan=null;document.querySelectorAll('.nomor').forEach(x=>x.className='nomor');skor();tampil('daftar')}
+function ulang(){jawaban={};skorTersimpan=null;document.querySelectorAll('.nomor').forEach(x=>x.className='nomor');skor();tampil('daftar')}
 async function lihatSkor(diam){tampil('papanSkor');const el=document.getElementById('isiSkor');
-try{const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat?select=nama_anak,kelas,skor,total&order=skor.desc,dibuat.asc&limit=20',
+try{const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat?select=nama_anak,kelas,skor&order=dibuat.asc&limit=1000',
 {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
 const d=await r.json();
 if(!Array.isArray(d)||!d.length){el.innerHTML='<p class="petunjuk" style="text-align:center">Belum ada skor tersimpan.</p>';return}
+const gabung=new Map();
+d.forEach(x=>{const kunci=String(x.nama_anak||'').trim().toLowerCase();if(!kunci)return;
+if(!gabung.has(kunci))gabung.set(kunci,{nama:String(x.nama_anak).trim(),kelas:x.kelas||'',skor:0,urutan:gabung.size});
+const g=gabung.get(kunci);g.skor+=Number(x.skor)||0;if(x.kelas)g.kelas=x.kelas});
+const daftar=[...gabung.values()].sort((a,b)=>b.skor-a.skor||a.urutan-b.urutan).slice(0,20);
 el.innerHTML='<table><tr><th>Peringkat</th><th>Nama Anak</th><th>Kelas</th><th>Skor</th></tr>'+
-d.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${x.skor}</b> / ${x.total}</td></tr>`).join('')+'</table>';
-[...el.querySelectorAll('tr')].slice(1).forEach((tr,i)=>{tr.children[1].textContent=d[i].nama_anak;tr.children[2].textContent=d[i].kelas||'-'});
+daftar.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${x.skor}</b></td></tr>`).join('')+'</table>';
+[...el.querySelectorAll('tr')].slice(1).forEach((tr,i)=>{tr.children[1].textContent=daftar[i].nama;tr.children[2].textContent=daftar[i].kelas||'-'});
 }catch(e){if(!diam)el.innerHTML='<p class="petunjuk" style="text-align:center">Skor tertinggi belum bisa dimuat.</p>'}}
 function tutupSkor(){tampil(nama?'papan':'daftar')}
 setInterval(()=>{if(document.getElementById('papanSkor').style.display==='block')lihatSkor(true)},5000);
