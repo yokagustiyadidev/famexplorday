@@ -91,7 +91,7 @@ function masuk(){nama=document.getElementById('namaAnak').value.trim();kelas=doc
 if(!nama){alert('Silakan isi nama anak dulu.');return}
 try{localStorage.setItem('sambungAyatNama',nama);localStorage.setItem('sambungAyatKelas',kelas);localStorage.setItem('sambungAyatSesi',sesi)}catch(e){}
 document.getElementById('sapa').textContent=`Assalamu'alaikum, ${nama} (Sesi ${sesi}). Silakan pilih nomor soal.`;tampil('papan')}
-function skor(){const b=Object.values(jawaban).filter(x=>x).length*100;
+function skor(){const b=Math.min(Object.values(jawaban).reduce((a,x)=>a+(Number(x)||0),0),3000);
 document.getElementById('skor').textContent=`${nama?nama+' · ':''}Skor: ${b.toLocaleString('id-ID')} / 3.000 · Terjawab: ${Object.keys(jawaban).length}`;return b}
 function buka(q){aktif=q;tampil('soal');
 document.getElementById('judulSoal').textContent=`Soal Nomor ${q.no}`;
@@ -108,7 +108,7 @@ b.onclick=()=>jawab(b,i);o.appendChild(b)});}
 function putar(){if(audio.paused){audio.play();document.getElementById('ikon').textContent='❚❚';document.getElementById('statusVn').textContent='Sedang diputar…'}
 else{audio.pause();document.getElementById('ikon').textContent='▶';document.getElementById('statusVn').textContent='Ketuk untuk memutar lagi'}}
 audio.onended=()=>{document.getElementById('ikon').textContent='▶';document.getElementById('statusVn').textContent='Ketuk untuk memutar lagi'};
-function jawab(b,i){if(aktif.no in jawaban)return;const benar=i===aktif.kunci;jawaban[aktif.no]=benar;
+function jawab(b,i){if(aktif.no in jawaban)return;const benar=i===aktif.kunci;jawaban[aktif.no]=benar?85+Math.floor(Math.random()*31):5+Math.floor(Math.random()*16);
 [...document.querySelectorAll('.pilihan')].forEach((x,j)=>{if(j===aktif.kunci)x.classList.add('benar')});
 if(!benar)b.classList.add('salah');
 document.getElementById('hasil').textContent=benar?'Benar. Barakallahu fiik.':'Belum tepat. Jawaban yang benar ditandai hijau.';
