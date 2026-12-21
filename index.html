@@ -153,9 +153,9 @@ async function lihatSkor(diam){tampil('papanSkor');const el=document.getElementB
 document.getElementById('judulSkor').textContent='Skor Tertinggi'+(sesiLihat==='semua'?' — Semua Sesi':' — Sesi '+sesiLihat);
 [1,2,3,4,5].forEach(n=>document.getElementById('sesiBtn'+n).classList.toggle('aktif',sesiLihat===String(n)));
 document.getElementById('sesiBtnSemua').classList.toggle('aktif',sesiLihat==='semua');
-try{const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat?select=nama_anak,kelas,skor&order=dibuat.asc&limit=1000',
+try{const d=[];for(let awal=0;;awal+=1000){const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat?select=nama_anak,kelas,skor&order=dibuat.asc&limit=1000&offset='+awal,
 {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
-const d=await r.json();
+const bagian=await r.json();if(!Array.isArray(bagian))break;d.push(...bagian);if(bagian.length<1000)break}
 if(!Array.isArray(d)||!d.length){el.innerHTML='<p class="petunjuk" style="text-align:center">Belum ada skor tersimpan.</p>';return}
 const gabung=new Map();
 d.forEach(x=>{const namaBersih=String(x.nama_anak||'').trim();if(!namaBersih)return;
