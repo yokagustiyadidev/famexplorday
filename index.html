@@ -156,7 +156,7 @@ const g=gabung.get(kunci);g.skor+=Number(x.skor)||0;if(kelasBersih)g.kelas=kelas
 if(!gabung.size){el.innerHTML='<p class="petunjuk" style="text-align:center">Belum ada skor tersimpan'+(sesiLihat==='semua'?'':' untuk Sesi '+sesiLihat)+'.</p>';return}
 const daftar=[...gabung.values()].sort((a,b)=>b.skor-a.skor||a.urutan-b.urutan).slice(0,20);
 el.innerHTML='<table><tr><th>Peringkat</th><th>Nama Anak</th><th>Kelas</th><th>Skor</th></tr>'+
-daftar.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${Math.min(x.skor,3000).toLocaleString('id-ID')}</b></td></tr>`).join('')+'</table>';
+daftar.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${Math.min(x.skor<=30?x.skor*100:x.skor,3000).toLocaleString('id-ID')}</b></td></tr>`).join('')+'</table>';
 [...el.querySelectorAll('tr')].slice(1).forEach((tr,i)=>{tr.children[1].textContent=daftar[i].nama;tr.children[2].textContent=daftar[i].kelas||'-'});
 }catch(e){if(!diam)el.innerHTML='<p class="petunjuk" style="text-align:center">Skor tertinggi belum bisa dimuat.</p>'}}
 function tutupSkor(){tampil(nama?'papan':'daftar')}
