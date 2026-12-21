@@ -131,7 +131,7 @@ function kembali(){audio.pause();tampil('papan')}
 function berikutnya(){const sisa=SOAL.find(q=>!(q.no in jawaban));
 if(sisa)buka(sisa);else{kembali();alert('Semua soal sudah dijawab. Skor akhir '+nama+': '+skor()+' dari 30.');lihatSkor()}}
 function ulang(){jawaban={};idSkor=null;skorTersimpan=null;document.querySelectorAll('.nomor').forEach(x=>x.className='nomor');skor();tampil('daftar')}
-async function lihatSkor(){tampil('papanSkor');const el=document.getElementById('isiSkor');
+async function lihatSkor(diam){tampil('papanSkor');const el=document.getElementById('isiSkor');
 try{const r=await fetch(SB_URL+'/rest/v1/skor_sambung_ayat?select=nama_anak,kelas,skor,total&order=skor.desc,dibuat.asc&limit=20',
 {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
 const d=await r.json();
@@ -139,6 +139,7 @@ if(!Array.isArray(d)||!d.length){el.innerHTML='<p class="petunjuk" style="text-a
 el.innerHTML='<table><tr><th>Peringkat</th><th>Nama Anak</th><th>Kelas</th><th>Skor</th></tr>'+
 d.map((x,i)=>`<tr><td>${i+1}</td><td></td><td></td><td><b>${x.skor}</b> / ${x.total}</td></tr>`).join('')+'</table>';
 [...el.querySelectorAll('tr')].slice(1).forEach((tr,i)=>{tr.children[1].textContent=d[i].nama_anak;tr.children[2].textContent=d[i].kelas||'-'});
-}catch(e){el.innerHTML='<p class="petunjuk" style="text-align:center">Skor tertinggi belum bisa dimuat.</p>'}}
+}catch(e){if(!diam)el.innerHTML='<p class="petunjuk" style="text-align:center">Skor tertinggi belum bisa dimuat.</p>'}}
 function tutupSkor(){tampil(nama?'papan':'daftar')}
+setInterval(()=>{if(document.getElementById('papanSkor').style.display==='block')lihatSkor(true)},5000);
 </script></body></html>
