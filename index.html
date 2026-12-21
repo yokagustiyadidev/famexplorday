@@ -45,7 +45,7 @@ td,th{padding:12px;border-bottom:1px solid #d8d2bd;text-align:left}th{color:#9a7
 <div id="splash" onclick="mulai()"><div><div class="kecil">SD ISLAM ABU SENO</div>
 <h2>SELAMAT DATANG DI<br>FAMILY EXPLORATION DAY</h2><p>Ketuk untuk mulai</p></div></div>
 <header><div><div class="kecil">FAMILY EXPLORATION DAY · SD ISLAM ABU SENO</div><h1>Sambung Ayat</h1></div>
-<div class="kanan"><div class="skor" id="skor">Skor: 0 / 3.000</div><button class="layarPenuh" id="tombolLayarPenuh" onclick="layarPenuh()">⛶ Layar Penuh</button></div></header>
+<div class="kanan"><div class="skor" id="skor">Skor: 0</div><button class="layarPenuh" id="tombolLayarPenuh" onclick="layarPenuh()">⛶ Layar Penuh</button></div></header>
 <main>
 <section id="daftar" style="display:none"><div class="kartu"><h2>Nama Anak</h2>
 <p class="petunjuk">Silakan isi nama anak sebelum mulai.</p>
@@ -93,7 +93,7 @@ if(!nama){alert('Silakan isi nama anak dulu.');return}
 try{localStorage.setItem('sambungAyatNama',nama);localStorage.setItem('sambungAyatKelas',kelas);localStorage.setItem('sambungAyatSesi',sesi)}catch(e){}
 document.getElementById('sapa').textContent=`Assalamu'alaikum, ${nama} (Sesi ${sesi}). Silakan pilih nomor soal.`;tampil('papan')}
 function skor(){const b=Math.min(Object.values(jawaban).reduce((a,x)=>a+(Number(x)||0),0),MAKS);
-document.getElementById('skor').textContent=`${nama?nama+' · ':''}Skor: ${b.toLocaleString('id-ID')} / ${MAKS.toLocaleString('id-ID')} · Terjawab: ${Object.keys(jawaban).length}`;return b}
+document.getElementById('skor').textContent=`${nama?nama+' · ':''}Skor: ${b.toLocaleString('id-ID')} · Terjawab: ${Object.keys(jawaban).length}`;return b}
 function buka(q){aktif=q;tampil('soal');
 document.getElementById('judulSoal').textContent=`Soal Nomor ${q.no}`;
 document.getElementById('namaSurat').textContent=`SURAT ${q.surah.toUpperCase()} · AYAT ${q.ayat}`;
